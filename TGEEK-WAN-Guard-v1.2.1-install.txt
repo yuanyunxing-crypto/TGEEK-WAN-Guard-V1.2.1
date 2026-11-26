@@ -1,0 +1,29 @@
+TGEEK WAN Guard V1.2.1 安装说明
+=================================
+
+上传 tgeek-wan-guard_1.2.1_all.ipk 到 /tmp 后：
+sha256sum /tmp/tgeek-wan-guard_1.2.1_all.ipk
+opkg install /tmp/tgeek-wan-guard_1.2.1_all.ipk
+
+LuCI：服务 -> TGEEK WAN Guard
+勾选“启用 WAN 事件监控”，点击页面底部“保存并应用”即可启用。
+取消勾选并保存应用即可停用。无需 SSH 启动命令或常驻服务。
+
+升级时：
+- 保留原有 enabled 状态，不擅自开启。
+- 旧 recovery_wait 小于 600 秒时自动迁移为 600 秒。
+
+保持 V1.2.0 纯事件逻辑：
+- 正常运行不 Ping。
+- 无 cron、无周期性公网探测、无常驻轮询。
+- netifd ifdown 事件触发；3 秒去抖；恢复任务去重。
+- 最多等待 600 秒；每 30 秒在 carrier 可用时重新请求 ifup。
+- 到期仍未获得 IPv4 且允许重启时，整机重启。
+- 默认开机保护 600 秒、整机重启冷却 1800 秒；每日次数不限。
+
+可选诊断命令：
+/usr/sbin/tgeek-wan-guard test
+/usr/sbin/tgeek-wan-guard status
+/usr/sbin/tgeek-wan-guard diagnostics
+
+限制：纯事件触发不能检测 PPPoE 在线但上游互联网不可达的假在线。
